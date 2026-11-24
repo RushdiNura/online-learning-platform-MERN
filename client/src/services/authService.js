@@ -21,6 +21,8 @@ export const login = async (payload) => {
 export const logout = async () => {
   try {
     await api.post('/auth/logout');
+  } catch {
+    // Best effort: if the server call fails (offline, expired session) we still sign out locally.
   } finally {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
@@ -41,6 +43,9 @@ export const updateProfile = async (payload) => {
 
 export const changePassword = async (payload) => {
   const { data } = await api.put('/auth/change-password', payload);
+  // Changing the password invalidates every older token, so keep this device signed in with the new ones.
+  if (data.accessToken) localStorage.setItem('accessToken', data.accessToken);
+  if (data.refreshToken) localStorage.setItem('refreshToken', data.refreshToken);
   return data;
 };
 

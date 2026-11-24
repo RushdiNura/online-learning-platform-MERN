@@ -46,7 +46,7 @@ const CertificateView = () => {
         <p className="mt-4 text-sm font-medium uppercase tracking-widest text-gray-400">Certificate of Completion</p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-gray-900">{certificate?.userId?.name}</h1>
         <p className="mt-2 text-gray-600">has successfully completed</p>
-        <h2 className="mt-1 font-display text-xl font-semibold text-primary-700">{certificate?.courseId?.title}</h2>
+        <h2 className="mt-1 font-display text-xl font-semibold text-primary-700">{certificate?.courseId?.title || certificate?.courseTitle}</h2>
         <p className="mt-4 text-sm text-gray-500">
           Issued {new Date(certificate?.issuedAt).toLocaleDateString()} · Verification code: {certificate?.verificationCode}
         </p>

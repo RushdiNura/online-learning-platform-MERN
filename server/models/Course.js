@@ -3,7 +3,14 @@ const slugify = require('slugify');
 
 const lectureSchema = new mongoose.Schema({
   title: { type: String, required: true },
-  videoUrl: { type: String, default: '' },
+  videoUrl: {
+    type: String,
+    default: '',
+    validate: {
+      validator: (v) => !v || /^https?:\/\/\S+$/i.test(v),
+      message: 'Video URL must start with http:// or https://',
+    },
+  },
   duration: { type: Number, default: 0 }, // seconds
   resources: [{ name: String, url: String }],
   preview: { type: Boolean, default: false },

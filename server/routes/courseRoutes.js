@@ -2,12 +2,12 @@ const express = require('express');
 const { body } = require('express-validator');
 const router = express.Router();
 const course = require('../controllers/courseController');
-const { protect, authorize } = require('../middleware/auth');
+const { protect, authorize, optionalAuth } = require('../middleware/auth');
 const validate = require('../middleware/validate');
 
-router.get('/', course.getCourses);
-router.get('/instructor/:id', course.getInstructorCourses);
-router.get('/:id', course.getCourse);
+router.get('/', optionalAuth, course.getCourses);
+router.get('/instructor/:id', optionalAuth, course.getInstructorCourses);
+router.get('/:id', optionalAuth, course.getCourse);
 
 router.post(
   '/',

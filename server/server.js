@@ -7,6 +7,7 @@ const rateLimit = require('express-rate-limit');
 
 const connectDB = require('./config/db');
 const { errorHandler } = require('./middleware/errorHandler');
+const { sanitizeInput } = require('./middleware/sanitize');
 
 const authRoutes = require('./routes/authRoutes');
 const courseRoutes = require('./routes/courseRoutes');
@@ -16,20 +17,26 @@ const quizRoutes = require('./routes/quizRoutes');
 const progressRoutes = require('./routes/progressRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const certificateRoutes = require('./routes/certificateRoutes');
-
-connectDB();
+const uploadRoutes = require('./routes/uploadRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
+// Behind a hosting proxy (Render, Railway, Heroku, Vercel...) every request arrives from the
+// proxy's IP. Without this, express-rate-limit sees ONE client for everyone, so the whole
+// site would share a single rate-limit bucket. Set TRUST_PROXY=0 if you are not behind a proxy.
+app.set('trust proxy', Number(process.env.TRUST_PROXY ?? 1));
+
 app.use(helmet());
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-    credentials: true,
-  })
-);
+// CLIENT_URL may be a comma-separated list of allowed origins.
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+app.use(sanitizeInput); // strips $operators / dotted keys from body, query and params
 if (process.env.NODE_ENV !== 'production') app.use(morgan('dev'));
 
 const apiLimiter = rateLimit({
@@ -59,6 +66,8 @@ app.use('/api/quizzes', quizRoutes);
 app.use('/api/progress', progressRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/certificates', certificateRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` });
@@ -66,9 +75,21 @@ app.use((req, res) => {
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
-});
+// Only connect and listen when started directly (`node server.js`). Importing this file
+// (e.g. from the test-suite) just returns the configured app.
+if (require.main === module) {
+  ['MONGODB_URI', 'JWT_SECRET'].forEach((name) => {
+    if (!process.env[name]) {
+      console.error(`Missing required environment variable: ${name}`);
+      process.exit(1);
+    }
+  });
+
+  connectDB();
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+  });
+}
 
 module.exports = app;

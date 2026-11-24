@@ -23,6 +23,12 @@ router.post(
   auth.login
 );
 
+router.post(
+  '/refresh',
+  [body('refreshToken').isString().notEmpty().withMessage('refreshToken is required')],
+  validate,
+  auth.refresh
+);
 router.post('/logout', protect, auth.logout);
 router.post('/forgot-password', [body('email').isEmail()], validate, auth.forgotPassword);
 router.put(
@@ -36,7 +42,10 @@ router.put('/update-profile', protect, auth.updateProfile);
 router.put(
   '/change-password',
   protect,
-  [body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters')],
+  [
+    body('currentPassword').isString().notEmpty().withMessage('Current password is required'),
+    body('newPassword').isLength({ min: 6 }).withMessage('New password must be at least 6 characters'),
+  ],
   validate,
   auth.changePassword
 );

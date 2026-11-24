@@ -38,6 +38,15 @@ const LessonPlayer = () => {
           getProgress(user._id, courseId).catch(() => null),
           getCourseQuizzes(courseId).catch(() => []),
         ]);
+        // Course content is only served to enrolled students (and the course's own instructor / admins).
+        // No progress record means "not enrolled", so send them to the course page instead of a broken player.
+        const isOwnerOrAdmin = user.role === 'admin' || courseData.instructor?._id === user._id;
+        if (!progressData && !isOwnerOrAdmin) {
+          toast('Enroll in this course to start learning.');
+          navigate(`/courses/${courseId}`, { replace: true });
+          return;
+        }
+
         setCourse(courseData);
         setProgress(progressData);
         setQuizzes(quizData);
@@ -61,8 +70,8 @@ const LessonPlayer = () => {
       const updated = await completeLecture(courseId, activeLectureId);
       setProgress(updated);
       toast.success('Marked as complete');
-    } catch {
-      toast.error('Could not update progress');
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Could not update progress');
     }
   };
 

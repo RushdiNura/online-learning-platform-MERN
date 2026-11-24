@@ -29,6 +29,8 @@ const userSchema = new mongoose.Schema(
     resetPasswordToken: String,
     resetPasswordExpire: Date,
     isActive: { type: Boolean, default: true },
+    // Incremented to revoke every token this user holds (see utils/generateToken.js).
+    tokenVersion: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
@@ -49,6 +51,7 @@ userSchema.methods.toSafeObject = function () {
   delete obj.password;
   delete obj.resetPasswordToken;
   delete obj.resetPasswordExpire;
+  delete obj.tokenVersion;
   return obj;
 };
 

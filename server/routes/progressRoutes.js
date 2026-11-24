@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const progress = require('../controllers/progressController');
-const { protect } = require('../middleware/auth');
+const { protect, selfOrAdmin } = require('../middleware/auth');
 
 router.post('/complete-lecture', protect, progress.completeLecture);
-router.get('/:userId/:courseId', protect, progress.getProgress);
-router.put('/:userId/:courseId', protect, progress.updateProgress);
-router.get('/:userId', protect, progress.getAllProgressForUser);
+// :userId must be the caller's own id (or the caller must be an admin)
+router.get('/:userId/:courseId', protect, selfOrAdmin('userId'), progress.getProgress);
+router.put('/:userId/:courseId', protect, selfOrAdmin('userId'), progress.updateProgress);
+router.get('/:userId', protect, selfOrAdmin('userId'), progress.getAllProgressForUser);
 
 module.exports = router;

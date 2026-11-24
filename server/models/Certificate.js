@@ -5,6 +5,7 @@ const certificateSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     courseId: { type: mongoose.Schema.Types.ObjectId, ref: 'Course', required: true },
+    courseTitle: { type: String, default: '' }, // snapshot, so the certificate still reads correctly if the course is deleted
     verificationCode: { type: String, unique: true },
     issuedAt: { type: Date, default: Date.now },
   },
