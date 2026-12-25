@@ -6,6 +6,7 @@ import { getUserEnrollments } from '../services/enrollmentService';
 import { getAllProgress } from '../services/progressService';
 import api from '../services/api';
 import Spinner from '../components/ui/Spinner';
+import Button from '../components/ui/Button';
 
 const StudentDashboard = () => {
   const { user } = useSelector((state) => state.auth);
@@ -13,27 +14,44 @@ const StudentDashboard = () => {
   const [progressList, setProgressList] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const loadDashboard = async () => {
+    if (!user?._id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const [enrollmentData, progressData, certData] = await Promise.all([
+        getUserEnrollments(user._id),
+        getAllProgress(user._id),
+        api.get(`/certificates/user/${user._id}`).then((r) => r.data.certificates).catch(() => []),
+      ]);
+      setEnrollments(enrollmentData);
+      setProgressList(progressData);
+      setCertificates(certData);
+    } catch (err) {
+      setError(err.response?.data?.message || "We couldn't load your dashboard.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (!user?._id) return;
-    (async () => {
-      setLoading(true);
-      try {
-        const [enrollmentData, progressData, certData] = await Promise.all([
-          getUserEnrollments(user._id),
-          getAllProgress(user._id),
-          api.get(`/certificates/user/${user._id}`).then((r) => r.data.certificates).catch(() => []),
-        ]);
-        setEnrollments(enrollmentData);
-        setProgressList(progressData);
-        setCertificates(certData);
-      } finally {
-        setLoading(false);
-      }
-    })();
+    loadDashboard();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   if (loading) return <Spinner className="py-32" />;
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-32 text-center">
+        <p className="text-lg font-medium text-gray-800">Something went wrong</p>
+        <p className="mt-1 text-sm text-gray-500">{error}</p>
+        <Button className="mt-5" onClick={loadDashboard}>Retry</Button>
+      </div>
+    );
+  }
 
   const completedCount = enrollments.filter((e) => e.status === 'completed').length;
   const inProgress = enrollments.filter((e) => e.status !== 'completed');

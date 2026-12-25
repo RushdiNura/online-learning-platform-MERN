@@ -11,7 +11,10 @@ const ProtectedRoute = ({ children, roles }) => {
   }
 
   if (roles && roles.length > 0 && !roles.includes(user?.role)) {
-    return <Navigate to="/dashboard" replace />;
+    let roleHome = '/dashboard';
+    if (user?.role === 'admin') roleHome = '/admin/dashboard';
+    else if (user?.role === 'instructor') roleHome = '/instructor/dashboard';
+    return <Navigate to={roleHome} replace />;
   }
 
   return children;

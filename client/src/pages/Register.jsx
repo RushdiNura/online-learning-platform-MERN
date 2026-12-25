@@ -23,7 +23,7 @@ const Register = () => {
     const result = await dispatch(registerUser(data));
     if (registerUser.fulfilled.match(result)) {
       toast.success('Account created! Welcome to Lumenlearn.');
-      navigate('/dashboard');
+      navigate(result.payload.role === 'instructor' ? '/instructor/dashboard' : '/dashboard');
     } else {
       toast.error(result.payload || 'Registration failed');
     }

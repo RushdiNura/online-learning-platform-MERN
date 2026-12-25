@@ -22,7 +22,11 @@ const Login = () => {
     const result = await dispatch(loginUser(data));
     if (loginUser.fulfilled.match(result)) {
       toast.success(`Welcome back, ${result.payload.name}!`);
-      navigate(location.state?.from?.pathname || '/dashboard');
+      const requestedPath = location.state?.from?.pathname;
+      let roleHome = '/dashboard';
+      if (result.payload.role === 'admin') roleHome = '/admin/dashboard';
+      else if (result.payload.role === 'instructor') roleHome = '/instructor/dashboard';
+      navigate(requestedPath || roleHome);
     } else {
       toast.error(result.payload || 'Login failed');
     }

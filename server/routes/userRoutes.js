@@ -9,5 +9,6 @@ router.post('/wishlist/:courseId', protect, user.toggleWishlist);
 router.get('/', protect, authorize('admin'), user.getUsers);
 router.get('/:id', protect, user.getUser);
 router.put('/:id/deactivate', protect, authorize('admin'), user.deactivateUser);
+router.put('/:id/activate', protect, authorize('admin'), user.activateUser);
 
 module.exports = router;

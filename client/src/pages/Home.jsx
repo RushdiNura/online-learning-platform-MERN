@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
 import { FiArrowRight, FiSearch } from 'react-icons/fi';
 import { getCourses } from '../services/courseService';
 import CourseCard from '../components/course/CourseCard';
@@ -24,6 +25,7 @@ const Home = () => {
   useEffect(() => {
     getCourses({ sort: '-studentsCount', limit: 8 })
       .then((data) => setFeatured(data.courses))
+      .catch(() => toast.error("Couldn't load featured courses"))
       .finally(() => setLoading(false));
   }, []);
 

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import CourseCard from '../components/course/CourseCard';
 import CourseFilters from '../components/course/CourseFilters';
 import { CourseGridSkeleton } from '../components/course/CourseCardSkeleton';
+import Button from '../components/ui/Button';
 import { getCourses } from '../services/courseService';
 
 const CourseCatalog = () => {
@@ -11,6 +12,7 @@ const CourseCatalog = () => {
   const [total, setTotal] = useState(0);
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const filters = {
     search: searchParams.get('search') || '',
@@ -22,12 +24,15 @@ const CourseCatalog = () => {
 
   const fetchCourses = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const params = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
       const data = await getCourses({ ...params, limit: 9 });
       setCourses(data.courses);
       setTotal(data.total);
       setPages(data.pages);
+    } catch (err) {
+      setError(err.response?.data?.message || "We couldn't load courses. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -58,6 +63,12 @@ const CourseCatalog = () => {
         <div className="flex-1">
           {loading ? (
             <CourseGridSkeleton count={9} />
+          ) : error ? (
+            <div className="rounded-xl border border-dashed border-red-200 bg-red-50 py-20 text-center">
+              <p className="text-lg font-medium text-gray-800">Something went wrong</p>
+              <p className="mt-1 text-sm text-gray-500">{error}</p>
+              <Button className="mt-5" onClick={fetchCourses}>Retry</Button>
+            </div>
           ) : courses.length === 0 ? (
             <div className="rounded-xl border border-dashed border-gray-300 py-20 text-center">
               <p className="text-lg font-medium text-gray-700">No courses match these filters</p>

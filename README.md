@@ -103,6 +103,13 @@ Certificates are issued automatically: when a student's `completedLectures` reac
 - Admin analytics dashboard isn't built (the `admin` role and its authorization checks exist throughout the API).
 - Payment processing is a placeholder: enrollment records a `paid`/`free` status with no real charge. Integrate Stripe (or similar) before accepting real payments.
 
+## Deploying the API (Render / Railway)
+
+- **Build command:** `npm install && npm run check:startup`. The check loads the server and every file it requires; if a file or dependency is missing, the *build fails* with a clear error instead of the service crash-looping after deploy.
+- **Start command:** `npm start`. Root directory: `server`.
+- **Environment variables:** see `server/.env.example` (at minimum `MONGODB_URI`, `JWT_SECRET`, `JWT_REFRESH_SECRET`, `CLIENT_URL`, `TRUST_PROXY=1`).
+- If the service logs `Cannot find module './routes/...'` or similar, files are missing from your repository: copy the whole `server/` and `client/` folders from the latest release over your project, commit them (`git add -A`), and push.
+
 ## Dependencies and file uploads
 
 - **Uploads.** Images are streamed to Cloudinary by a small storage engine in `server/middleware/upload.js` (it replaces the `multer-storage-cloudinary` wrapper, which was tied to a vulnerable Cloudinary SDK). Cloudinary only ever receives server-chosen values (fixed folder, a random `public_id`), never the client's filename. Thumbnails accept JPG, PNG and WEBP up to 5MB; an oversized or interrupted upload is cut off cleanly and answered with a 400.

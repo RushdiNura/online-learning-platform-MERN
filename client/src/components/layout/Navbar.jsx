@@ -51,6 +51,11 @@ const Navbar = () => {
                   Teach
                 </Link>
               )}
+              {user?.role === 'admin' && (
+                <Link to="/admin/dashboard" className="text-sm font-medium text-gray-700 hover:text-primary-700">
+                  Admin
+                </Link>
+              )}
               <Link to="/dashboard" className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-primary-700">
                 <FiGrid /> Dashboard
               </Link>
